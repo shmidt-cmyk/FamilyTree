@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Генеалогическое древо семьи — 5 поколений</title>
+  <meta name="description" content="Интерактивное генеалогическое древо семьи: 5 поколений, 24 персоны, линии Вороновых, Винтя, Шмидт, Башконян и Стойка." />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-elevated: #111722;
+      --card: #141a26;
+      --card-hover: #1a2233;
+      --border: #263147;
+      --border-strong: #364663;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --paternal: #6366f1;
+      --paternal-bg: rgba(99, 102, 241, 0.14);
+      --paternal-border: rgba(99, 102, 241, 0.45);
+
+      --maternal: #10b981;
+      --maternal-bg: rgba(16, 185, 129, 0.14);
+      --maternal-border: rgba(16, 185, 129, 0.45);
+
+      --center: #f59e0b;
+      --center-bg: rgba(245, 158, 11, 0.15);
+      --center-border: rgba(245, 158, 11, 0.50);
+
+      --nonblood: #64748b;
+      --nonblood-bg: rgba(100, 116, 139, 0.14);
+      --nonblood-border: rgba(100, 116, 139, 0.45);
+
+      --veteran: #ef4444;
+      --veteran-bg: rgba(239, 68, 68, 0.16);
+      --veteran-border: rgba(239, 68, 68, 0.45);
+
+      --hypothesis: #a855f7;
+      --hypothesis-bg: rgba(168, 85, 247, 0.16);
+      --hypothesis-border: rgba(168, 85, 247, 0.45);
+
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: rgba(11, 15, 23, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(16, 185, 129, 0.25));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: #e2e8f0;
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .brand-text p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .search-wrap {
+      position: relative;
+      width: 230px;
+      max-width: 100%;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 30px 0 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--paternal);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 6px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .search-clear:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      max-height: 280px;
+      overflow-y: auto;
+      display: none;
+      z-index: 60;
+    }
+
+    .search-results.open {
+      display: block;
+    }
+
+    .search-item {
+      padding: 8px 11px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(38, 49, 71, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .search-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-item:hover {
+      background: var(--card-hover);
+    }
+
+    .search-item-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .search-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .filter-btn.active {
+      background: #1f2a3d;
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    .filter-btn[data-filter="paternal"].active {
+      background: var(--paternal-bg);
+      color: #c7d2fe;
+      box-shadow: inset 0 0 0 1px var(--paternal-border);
+    }
+
+    .filter-btn[data-filter="maternal"].active {
+      background: var(--maternal-bg);
+      color: #a7f3d0;
+      box-shadow: inset 0 0 0 1px var(--maternal-border);
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Viewport & Canvas */
+    .viewport {
+      position: fixed;
+      inset: 0;
+      padding-top: 56px;
+      overflow: hidden;
+      cursor: grab;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.06), transparent 38%),
+        radial-gradient(circle at 80% 30%, rgba(16, 185, 129, 0.06), transparent 38%),
+        radial-gradient(#1b2538 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px;
+      touch-action: none;
+    }
+
+    .viewport.dragging {
+      cursor: grabbing;
+    }
+
+    .stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2480px;
+      height: 1080px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .lines-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .nodes-layer {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* Generation bands */
+    .gen-label {
+      position: absolute;
+      left: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .gen-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      background: rgba(20, 26, 38, 0.85);
+      border: 1px solid rgba(38, 49, 71, 0.8);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    /* Person Card */
+    .card {
+      position: absolute;
+      width: 232px;
+      min-height: 118px;
+      padding: 11px 13px 10px;
+      border-radius: var(--radius);
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.2s ease, background-color 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      bottom: 10px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--border-strong);
+    }
+
+    .card.branch-paternal::before { background: var(--paternal); }
+    .card.branch-maternal::before { background: var(--maternal); }
+    .card.branch-center::before { background: var(--center); }
+    .card.branch-nonblood::before { background: var(--nonblood); }
+
+    .card.is-nonblood {
+      border-style: dashed;
+      border-color: rgba(100, 116, 139, 0.5);
+      background: #121722;
+    }
+
+    .card.is-hypothesis {
+      border-style: dashed;
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    .card:hover {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      z-index: 5;
+    }
+
+    .card.selected {
+      z-index: 10;
+      background: #1a2336;
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 2px rgba(147, 197, 253, 0.3), 0 14px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .card.branch-paternal.selected {
+      border-color: var(--paternal);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35), 0 14px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .card.branch-maternal.selected {
+      border-color: var(--maternal);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35), 0 14px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .card.branch-center.selected {
+      border-color: var(--center);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 14px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .card.dimmed {
+      opacity: 0.2;
+    }
+
+    .card.highlight-match {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .card-role {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.28;
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .card-meta span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-origin {
+      background: var(--center-bg);
+      color: #fcd34d;
+      border: 1px solid var(--center-border);
+    }
+
+    .badge-veteran {
+      background: var(--veteran-bg);
+      color: #fca5a5;
+      border: 1px solid var(--veteran-border);
+    }
+
+    .badge-nonblood {
+      background: var(--nonblood-bg);
+      color: #cbd5e1;
+      border: 1px solid var(--nonblood-border);
+    }
+
+    .badge-hypothesis {
+      background: var(--hypothesis-bg);
+      color: #d8b4fe;
+      border: 1px solid var(--hypothesis-border);
+    }
+
+    /* Floating bottom-left zoom controls & legend */
+    .bottom-hud {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 25;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .hud-box {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(20, 26, 38, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 4px;
+      box-shadow: var(--shadow);
+    }
+
+    .zoom-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s;
+    }
+
+    .zoom-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .zoom-readout {
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text-muted);
+      min-width: 44px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .legend-box {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(20, 26, 38, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 12px;
+      box-shadow: var(--shadow);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+    }
+
+    .line-sample {
+      width: 18px;
+      height: 0;
+      border-top: 2px solid #475569;
+    }
+
+    .line-sample.dashed {
+      border-top-style: dashed;
+      border-top-color: #94a3b8;
+    }
+
+    /* Slide-over Details Drawer */
+    .drawer {
+      position: fixed;
+      top: 56px;
+      right: 0;
+      bottom: 0;
+      width: 410px;
+      max-width: 100vw;
+      z-index: 40;
+      background: rgba(17, 23, 34, 0.97);
+      backdrop-filter: blur(14px);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.55);
+      transform: translateX(102%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-title-wrap {
+      min-width: 0;
+    }
+
+    .drawer-kicker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .drawer-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .drawer-maiden {
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .drawer-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 18px;
+    }
+
+    .drawer-close:hover {
+      background: var(--card-hover);
+      color: var(--text);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .info-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    .info-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-bottom: 2px;
+    }
+
+    .info-value {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+
+    .rel-group {
+      margin-bottom: 10px;
+    }
+
+    .rel-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .rel-group-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .rel-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rel-chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .rel-chip:hover {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .rel-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+
+    .notes-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .notes-list li {
+      position: relative;
+      padding-left: 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.48;
+    }
+
+    .notes-list li::before {
+      content: "•";
+      position: absolute;
+      left: 2px;
+      color: var(--paternal);
+      font-weight: 700;
+    }
+
+    .todo-box {
+      background: rgba(245, 158, 11, 0.07);
+      border: 1px solid rgba(245, 158, 11, 0.26);
+      border-radius: 11px;
+      padding: 11px 13px;
+    }
+
+    .todo-box .section-title {
+      color: #fbbf24;
+      margin-bottom: 6px;
+    }
+
+    .todo-box .notes-list li::before {
+      color: #fbbf24;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .topbar {
+        padding: 8px 12px;
+      }
+      .brand-text p {
+        display: none;
+      }
+      .search-wrap {
+        width: 170px;
+      }
+      .legend-box {
+        display: none;
+      }
+      .drawer {
+        width: 100vw;
+        top: auto;
+        height: 76vh;
+        border-left: none;
+        border-top: 1px solid var(--border-strong);
+        border-radius: 18px 18px 0 0;
+        transform: translateY(104%);
+      }
+      .drawer.open {
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .filter-group {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+      }
+      .viewport {
+        padding-top: 96px;
+      }
+      .search-wrap {
+        flex: 1;
+        min-width: 130px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="5" r="2.5"></circle>
+          <circle cx="6" cy="19" r="2.5"></circle>
+          <circle cx="18" cy="19" r="2.5"></circle>
+          <path d="M12 7.5V13"></path>
+          <path d="M6 16.5V14a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2.5"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Генеалогическое древо семьи</h1>
+        <p>5 поколений · 24 персоны · нумерация Соса–Страдоница</p>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input id="searchInput" class="search-input" type="text" placeholder="Поиск по имени, селу, коду..." autocomplete="off" />
+        <button id="searchClear" class="search-clear" title="Очистить">&times;</button>
+        <div id="searchResults" class="search-results"></div>
+      </div>
+
+      <div class="filter-group" role="tablist" aria-label="Фильтр веток">
+        <button class="filter-btn active" data-filter="all">Все (24)</button>
+        <button class="filter-btn" data-filter="direct">Прямые</button>
+        <button class="filter-btn" data-filter="paternal">Отцовская</button>
+        <button class="filter-btn" data-filter="maternal">Материнская</button>
+      </div>
+
+      <div class="action-group">
+        <button id="btnExportSvg" class="btn" title="Скачать векторную схему SVG">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          SVG
+        </button>
+        <button id="btnExportPng" class="btn" title="Скачать картинку PNG в высоком качестве">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <path d="m21 15-5-5L5 21"></path>
+          </svg>
+          PNG
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="viewport" class="viewport">
+    <div id="stage" class="stage">
+      <svg id="linesLayer" class="lines-layer" viewBox="0 0 2480 1080"></svg>
+      <div id="nodesLayer" class="nodes-layer"></div>
+    </div>
+  </main>
+
+  <div class="bottom-hud">
+    <div class="hud-box">
+      <button id="zoomOut" class="zoom-btn" title="Уменьшить">−</button>
+      <span id="zoomReadout" class="zoom-readout">100%</span>
+      <button id="zoomIn" class="zoom-btn" title="Увеличить">+</button>
+      <button id="btnFit" class="zoom-btn" title="Вписать всё древо в экран" style="width:auto;padding:0 8px;font-size:12px;">Вписать</button>
+      <button id="btnCenter" class="zoom-btn" title="Перейти к точке отсчёта [1]" style="width:auto;padding:0 8px;font-size:12px;">К [1]</button>
+    </div>
+
+    <div class="legend-box">
+      <div class="legend-item"><span class="dot" style="background:var(--paternal)"></span>Отцовская</div>
+      <div class="legend-item"><span class="dot" style="background:var(--maternal)"></span>Материнская</div>
+      <div class="legend-item"><span class="dot" style="background:var(--center)"></span>Поколение 0</div>
+      <div class="legend-item"><span class="dot" style="background:var(--nonblood)"></span>Некровные</div>
+      <div class="legend-item"><span class="line-sample"></span>Прямая связь</div>
+      <div class="legend-item"><span class="line-sample dashed"></span>Гипотеза / некровный союз</div>
+    </div>
+  </div>
+
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <div id="drawerKicker" class="drawer-kicker"></div>
+        <h2 id="drawerName" class="drawer-name"></h2>
+        <div id="drawerMaiden" class="drawer-maiden"></div>
+      </div>
+      <button id="drawerClose" class="drawer-close" title="Закрыть">&times;</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const CARD_W = 232;
+    const CARD_H = 118;
+    const STAGE_W = 2480;
+    const STAGE_H = 1080;
+
+    const GENERATIONS = [
+      { gen: 4, y: 74,  label: "Поколение 4 · Прапрадеды" },
+      { gen: 3, y: 274, label: "Поколение 3 · Прадеды и прабабушки" },
+      { gen: 2, y: 474, label: "Поколение 2 · Бабушки и дедушки" },
+      { gen: 1, y: 674, label: "Поколение 1 · Родители, тёти, дядя" },
+      { gen: 0, y: 874, label: "Поколение 0 · Вы, сёстры, двоюродные" }
+    ];
+
+    const PEOPLE = [
+      // Поколение 4
+      {
+        id: "30",
+        gen: 4,
+        cx: 1735,
+        cy: 74,
+        branch: "maternal",
+        direct: true,
+        role: "Прапрадед по матери",
+        name: "Стойка Василий",
+        maiden: "",
+        dates: "ориент. 1890–1918",
+        place: "Предп. Оргеевский уезд (Избиште / Рышкова / Ишновэц)",
+        nationality: "",
+        badges: ["hypothesis"],
+        parents: [],
+        spouses: [],
+        children: ["15"],
+        siblings: [],
+        notes: [
+          "Восстановлен по девичьей фамилии и отчеству дочери — Марии Васильевны Стойки [15].",
+          "Расчётный год рождения попадает в метрические книги Оргеевского уезда (НАРМ Ф. 211, оп. 5) и военные базы Первой и Второй мировых войн."
+        ],
+        todo: [
+          "Уточнить родное село Марии Васильевны Стойки [15], чтобы проверить метрические книги."
+        ]
+      },
+
+      // Поколение 3
+      {
+        id: "10",
+        gen: 3,
+        cx: 390,
+        cy: 274,
+        branch: "paternal",
+        direct: true,
+        role: "Прадед по отцу",
+        name: "Винтя Андрей",
+        maiden: "",
+        dates: "ориент. 1910–1929",
+        place: "с. Болдурешты (Boldurești), Ниспоренский р-н",
+        nationality: "",
+        badges: ["veteran"],
+        parents: [],
+        spouses: ["11"],
+        children: ["5"],
+        siblings: [],
+        notes: [
+          "Участвовал в Великой Отечественной войне, вернулся домой без руки.",
+          "Исторически с. Болдурешты относилось к Кишинёвскому уезду (приход церкви Святителя Николая, 1888 г.; НАРМ Ф. 211, оп. 3).",
+          "Возможные архивные зацепки по селу: Винтя Николай Ефросиньевич (1921 г. р.) и Винтя Даниил Дмитриевич (ПМВ, 1915)."
+        ],
+        todo: [
+          "Уточнить отчество и примерный год рождения — это позволит быстро найти наградной лист и госпитальную карточку по ранению на «Памяти народа»."
+        ]
+      },
+      {
+        id: "11",
+        gen: 3,
+        cx: 660,
+        cy: 274,
+        branch: "paternal",
+        direct: true,
+        role: "Прабабушка по отцу",
+        name: "Винтя Ирина",
+        maiden: "",
+        dates: "даты уточняются",
+        place: "с. Болдурешты (Boldurești), Ниспоренский р-н",
+        nationality: "",
+        badges: [],
+        parents: [],
+        spouses: ["10"],
+        children: ["5"],
+        siblings: [],
+        notes: [
+          "Супруга прадеда Андрея Винти [10], мать бабушки Анны Андреевны [5]."
+        ],
+        todo: [
+          "Уточнить отчество, девичью фамилию, родное село и годы жизни.",
+          "Узнать, были ли у бабушки Анны братья и сёстры в Болдурештах."
+        ]
+      },
+      {
+        id: "8",
+        gen: 3,
+        cx: 930,
+        cy: 274,
+        branch: "paternal",
+        direct: true,
+        role: "Прадед по отцу",
+        name: "Воронов Иван (?)",
+        maiden: "",
+        dates: "ориент. 1910–1929",
+        place: "Предп. с. Валя-Трестиень / Ниспоренский р-н",
+        nationality: "",
+        badges: ["hypothesis"],
+        parents: [],
+        spouses: [],
+        children: ["4"],
+        siblings: [],
+        notes: [
+          "Выведен по фамилии и отчеству сына — Воронова Григория Ивановича [4].",
+          "С учётом национальности сына (молдаванин) и рождения внука в с. Валя-Трестиень, основной район поиска — Валя-Трестиень и соседние сёла Ниспоренского района."
+        ],
+        todo: [
+          "Уточнить у родных, откуда родом была семья Вороновых, и проверить годы жизни прадеда."
+        ]
+      },
+      {
+        id: "14",
+        gen: 3,
+        cx: 1465,
+        cy: 274,
+        branch: "maternal",
+        direct: true,
+        role: "Прадед по матери",
+        name: "Башконян Георгий",
+        maiden: "вар.: Башканян / Бошканян (Boșcanean)",
+        dates: "ориент. 1920–1938",
+        place: "с. Слобозия-Душка, Криулянский р-н",
+        nationality: "",
+        badges: [],
+        parents: [],
+        spouses: ["15"],
+        children: ["7"],
+        siblings: [],
+        notes: [
+          "Коренная молдавская топонимическая фамилия Криулянского района, образована от названия соседнего села Бошкана (Boșcana).",
+          "В семье, по воспоминаниям, помимо Александры было ещё 5–6 детей (проверить Февронию Георгиевну Башканян из с. Слобозия-Душка).",
+          "Архивная зацепка на старшее поколение: в деле о депортации 1949 г. (НАРМ Ф. R-3397, оп. 4, д. 81) упоминаются Башканян Георгий Степанович (1874 г. р.) и Мария Григорьевна (1878 г. р.) из Слобозии-Душки."
+        ],
+        todo: [
+          "Уточнить отчество, точные годы жизни и имена всех детей Георгия и Марии."
+        ]
+      },
+      {
+        id: "15",
+        gen: 3,
+        cx: 1735,
+        cy: 274,
+        branch: "maternal",
+        direct: true,
+        role: "Прабабушка по матери",
+        name: "Башконян Мария Васильевна",
+        maiden: "дев. Стойка (Stoica)",
+        dates: "ориент. 1920–1938",
+        place: "с. Слобозия-Душка (предп. родом из Избиште / Рышкова / Ишновэц)",
+        nationality: "",
+        badges: [],
+        parents: ["30"],
+        spouses: ["14"],
+        children: ["7"],
+        siblings: [],
+        notes: [
+          "Супруга Георгия Башконяна [14], мать бабушки Александры Георгиевны [7].",
+          "Фамилия Stoica редко встречается в самой Слобозии-Душке, но широко распространена в соседних сёлах Избиште, Рышкова и Ишновэц."
+        ],
+        todo: [
+          "Уточнить родное село Марии Васильевны и годы жизни."
+        ]
+      },
+
+      // Поколение 2
+      {
+        id: "5-p2",
+        gen: 2,
+        cx: 190,
+        cy: 474,
+        branch: "nonblood",
+        direct: false,
+        nonblood: true,
+        role: "Отчим отца",
+        name: "Киларь Николай Степанович",
+        maiden: "Нику · вар. Килару (Chilari)",
+        dates: "даты уточняются",
+        place: "с. Оницканы (Onițcani), Криулянский р-н",
+        nationality: "",
+        badges: ["nonblood"],
+        parents: [],
+        spouses: ["5"],
+        children: ["2-s2"],
+        siblings: [],
+        notes: [
+          "Воспитывал папу [2]. Фамилия Chilari — коренная для села Оницканы.",
+          "Союз Анны Андреевны [5] с Николаем объясняет переезд семьи из Ниспоренского района в Оницканы.",
+          "Вероятный отец тёти Веры [2-s2] (при рождении она носила фамилию Киларь). В кадастре Оницкан значится как Chilari Nicolai Stepan."
+        ],
+        todo: [
+          "Уточнить годы жизни и является ли он документальным отцом тёти Веры."
+        ]
+      },
+      {
+        id: "5",
+        gen: 2,
+        cx: 525,
+        cy: 474,
+        branch: "paternal",
+        direct: true,
+        role: "Бабушка по отцу",
+        name: "Воронова Анна Андреевна",
+        maiden: "дев. Винтя",
+        dates: "03.09.1949",
+        place: "с. Болдурешты → с. Валя-Трестиень → с. Оницканы",
+        nationality: "молдаванка",
+        badges: [],
+        parents: ["10", "11"],
+        spouses: ["4", "5-p2"],
+        children: ["2-s1", "2", "2-s2"],
+        siblings: [],
+        notes: [
+          "Родилась 03.09.1949 в с. Болдурешты (Ниспоренский р-н). К рождению сына Ивана/Иона (30.08.1973) состояла в официальном браке с Григорием Вороновым и жила в с. Валя-Трестиень.",
+          "Позже переехала в с. Оницканы (Криулянский р-н) после союза с Николаем Киларём [5-p2].",
+          "В кадастре с. Оницканы значится как Voronova Ana Andrei (уч. № 31461030706, 1,1490 га).",
+          "Семейная память: у младшей внучки Софии [1-s2] в младенчестве была точно такая же улыбка, как у Анны Андреевны."
+        ],
+        todo: [
+          "Уточнить наличие родных братьев и сестёр в Болдурештах и год переезда в Оницканы."
+        ]
+      },
+      {
+        id: "4",
+        gen: 2,
+        cx: 930,
+        cy: 474,
+        branch: "paternal",
+        direct: true,
+        role: "Дед по отцу",
+        name: "Воронов Григорий Иванович",
+        maiden: "",
+        dates: "ориент. 1947",
+        place: "с. Валя-Трестиень (на 1973 г.), Ниспоренский р-н",
+        nationality: "молдаванин",
+        badges: [],
+        parents: ["8"],
+        spouses: ["5"],
+        children: ["2-s1", "2"],
+        siblings: [],
+        notes: [
+          "Кровный дед по отцу; папа рос с отчимом и биологического отца почти не видел.",
+          "В свидетельстве о рождении сына (VI-БМ № 396901, 1973 г.) записан как Воронов Григорий Иванович, национальность — молдаванин.",
+          "Ориентировочный 1947 год рождения хронологически точно бьётся с 1949 г. р. бабушки Анны."
+        ],
+        todo: [
+          "Уточнить точную дату и место рождения (из Валя-Трестиень или соседнего села), профессию и дальнейшую судьбу."
+        ]
+      },
+      {
+        id: "6",
+        gen: 2,
+        cx: 1270,
+        cy: 474,
+        branch: "maternal",
+        direct: true,
+        role: "Дед по матери",
+        name: "Шмидт Александр",
+        maiden: "",
+        dates: "даты уточняются",
+        place: "г. Ташкент (1976–1977)",
+        nationality: "немец",
+        badges: [],
+        parents: [],
+        spouses: ["7"],
+        children: ["3"],
+        siblings: [],
+        notes: [
+          "Кровный дед по материнской линии (немецкая ветка). Ушёл от Александры [7] до рождения дочери Лауры (до апреля 1977 г.).",
+          "То, что бабушка носила фамилию Шмидт (и так записана в кадастре Молдовы), прямо указывает на официальный брак в Ташкенте — актовая запись о браке может содержать его точные дату и место рождения."
+        ],
+        todo: [
+          "Посмотреть свидетельство о рождении мамы (1977, Ташкент) — там указаны его отчество и районный ЗАГС.",
+          "Узнать, откуда его семья попала в Узбекистан (депортация 1941 г. или стройки после землетрясения 1966 г.)."
+        ]
+      },
+      {
+        id: "7",
+        gen: 2,
+        cx: 1600,
+        cy: 474,
+        branch: "maternal",
+        direct: true,
+        role: "Бабушка по матери",
+        name: "Шмидт Александра Георгиевна",
+        maiden: "дев. Башконян / Башканян / Бошканян",
+        dates: "предп. 14.06.1956",
+        place: "с. Слобозия-Душка ↔ г. Ташкент",
+        nationality: "",
+        badges: [],
+        parents: ["14", "15"],
+        spouses: ["6", "7-p2"],
+        children: ["3", "3-s1", "3-s2"],
+        siblings: [],
+        notes: [
+          "Строгая цепочка фамилий: Башконян → Шмидт. Фамилию Эгамшукурова она никогда не брала.",
+          "В кадастре с. Слобозия-Душка записана как ŞMIDT ALEXANDRA GHEORGHE (уч. № 31521040071, 0,2048 га).",
+          "Во второй половине 1970-х жила в Ташкенте, где родилась Лаура [3], затем вернулась в Молдову.",
+          "Возможная родная сестра на проверку: Феврония Георгиевна Башканян (Bascanean Fevronia Gheorghe, с. Слобозия-Душка)."
+        ],
+        todo: [
+          "Подтвердить точную дату рождения (14.06.1956) и точное написание девичьей фамилии по документам.",
+          "Уточнить у мамы про Февронию Георгиевну и остальных братьев/сестёр бабушки."
+        ]
+      },
+      {
+        id: "7-p2",
+        gen: 2,
+        cx: 1940,
+        cy: 474,
+        branch: "nonblood",
+        direct: false,
+        nonblood: true,
+        role: "Отчим матери",
+        name: "(?) Эгамшукуров",
+        maiden: "",
+        dates: "даты уточняются",
+        place: "Предп. г. Ташкент / Ташкентская обл.",
+        nationality: "",
+        badges: ["nonblood"],
+        parents: [],
+        spouses: ["7"],
+        children: ["3-s1", "3-s2"],
+        siblings: [],
+        notes: [
+          "Второй союз бабушки Александры [7], отец дяди Шухрата [3-s1] и тёти Анжелики [3-s2].",
+          "Фамилия Эгамшукуров характерна для Ташкента и Ташкентской области и в Молдове встречается только в этой ветке семьи."
+        ],
+        todo: [
+          "При желании уточнить имя и отчество (для полноты истории семьи)."
+        ]
+      },
+
+      // Поколение 1
+      {
+        id: "2-s2",
+        gen: 1,
+        cx: 240,
+        cy: 674,
+        branch: "paternal",
+        direct: false,
+        role: "Тётя (младшая сестра отца)",
+        name: "Воронова Вера",
+        maiden: "при рожд. Киларь / Килару",
+        dates: "19 мая (после 1973)",
+        place: "Молдова (с. Оницканы?)",
+        nationality: "",
+        badges: [],
+        parents: ["5", "5-p2"],
+        spouses: [],
+        children: [],
+        siblings: ["2-s1", "2"],
+        notes: [
+          "Младшая сестра отца. При рождении носила фамилию отчима (Киларь), позже сменила её на Воронова.",
+          "Вероятно единоутробная сестра Ивана/Иона [2] (общая мать — Анна Андреевна [5], отец — Николай Киларь [5-p2])."
+        ],
+        todo: [
+          "Уточнить год рождения, место рождения и документальное отчество (Григорьевна или Николаевна)."
+        ]
+      },
+      {
+        id: "2-s1",
+        gen: 1,
+        cx: 560,
+        cy: 674,
+        branch: "paternal",
+        direct: false,
+        role: "Тётя (старшая сестра отца)",
+        name: "Воронова Анжела",
+        maiden: "",
+        dates: "до 1973 г.",
+        place: "Молдова",
+        nationality: "",
+        badges: [],
+        parents: ["4", "5"],
+        spouses: [],
+        children: [],
+        siblings: ["2", "2-s2"],
+        notes: [
+          "Старшая сестра отца. Фамилия Воронова подтверждена.",
+          "Как старшая в поколении детей Анны Андреевны [5], может помнить важные детали про деда Григория [4] и прадедов Винтя [10], [11]."
+        ],
+        todo: [
+          "Уточнить точную дату, место рождения и фамилию по мужу."
+        ]
+      },
+      {
+        id: "2",
+        gen: 1,
+        cx: 910,
+        cy: 674,
+        branch: "paternal",
+        direct: true,
+        role: "Отец",
+        name: "Воронов Иван (Ион) Григорьевич",
+        maiden: "в быту Ион · по документам Иван",
+        dates: "30.08.1973",
+        place: "с. Валя-Трестиень → с. Оницканы → Московская обл.",
+        nationality: "",
+        badges: [],
+        parents: ["4", "5"],
+        spouses: ["3"],
+        children: ["1-s1", "1", "1-s2"],
+        siblings: ["2-s1", "2-s2"],
+        notes: [
+          "Свидетельство о рождении: бланк VI-БМ № 396901, актовая запись № 44 от 17.10.1973, с/с Трестейны (Валя-Трестиень), Ниспоренский р-н МССР.",
+          "Отметка о паспорте: XX-БМ 619263, выдан в г. Криуляны 12.03.1994.",
+          "Вырос в с. Оницканы (~4,5 км от с. Слобозия-Душка) с отчимом Николаем Киларём [5-p2]. В кадастре с. Оницканы: Voronov Ivan Grigore (уч. № 31461030705, 1,1537 га).",
+          "Переехал с семьёй в Московскую область между июлем 2000 и январём 2004 г."
+        ],
+        todo: []
+      },
+      {
+        id: "3",
+        gen: 1,
+        cx: 1270,
+        cy: 674,
+        branch: "maternal",
+        direct: true,
+        role: "Мать",
+        name: "Шмидт Лаура Александровна",
+        maiden: "",
+        dates: "08.04.1977",
+        place: "г. Ташкент → с. Слобозия-Душка → Московская обл. (Лыткарино)",
+        nationality: "",
+        badges: [],
+        parents: ["6", "7"],
+        spouses: ["2"],
+        children: ["1-s1", "1", "1-s2"],
+        siblings: ["3-s1", "3-s2"],
+        notes: [
+          "Родилась в Ташкенте, детство и юность провела в с. Слобозия-Душка (Криулянский р-н, Молдова).",
+          "Переехала в Московскую область (г. Лыткарино) между летом 2000 и началом 2004 г.",
+          "На проверку: по открытым данным, работала парикмахером-стилистом / ИП в Лыткарино (2018–2022)."
+        ],
+        todo: [
+          "Посмотреть фото свидетельства о рождении (Ташкент, 1977) для уточнения отчества деда Александра Шмидта [6]."
+        ]
+      },
+      {
+        id: "3-s1",
+        gen: 1,
+        cx: 1600,
+        cy: 674,
+        branch: "maternal",
+        direct: false,
+        role: "Дядя (единоутробный брат матери)",
+        name: "Эгамшукуров Шухрат",
+        maiden: "",
+        dates: "28.01.1979",
+        place: "г. Криуляны, Молдова",
+        nationality: "",
+        badges: [],
+        parents: ["7", "7-p2"],
+        spouses: ["3-s1-p"],
+        children: ["3-s1-c1..4"],
+        siblings: ["3", "3-s2"],
+        notes: [
+          "Младший единоутробный брат мамы (общая мать — Александра Георгиевна Шмидт [7]).",
+          "Общие предки по линии бабушки Александры (Башконян и Стойка)."
+        ],
+        todo: [
+          "Уточнить имена и даты рождения дочерей, а также отчество и место рождения (Ташкент или Криуляны)."
+        ]
+      },
+      {
+        id: "3-s1-p",
+        gen: 1,
+        cx: 1880,
+        cy: 674,
+        branch: "nonblood",
+        direct: false,
+        nonblood: true,
+        role: "Жена дяди Шухрата",
+        name: "Эгамшукурова Елена",
+        maiden: "предп. дев. Битко (Bitco)",
+        dates: "даты уточняются",
+        place: "Молдова",
+        nationality: "",
+        badges: ["nonblood"],
+        parents: [],
+        spouses: ["3-s1"],
+        children: ["3-s1-c1..4"],
+        siblings: [],
+        notes: [
+          "Супруга дяди Шухрата [3-s1], мать их 3–4 дочерей."
+        ],
+        todo: [
+          "При желании уточнить точную девичью фамилию и дату рождения."
+        ]
+      },
+      {
+        id: "3-s2",
+        gen: 1,
+        cx: 2170,
+        cy: 674,
+        branch: "maternal",
+        direct: false,
+        role: "Тётя (единоутробная сестра матери)",
+        name: "Эгамшукурова Анжелика",
+        maiden: "",
+        dates: "24.04.1980",
+        place: "Молдова / г. Лыткарино",
+        nationality: "",
+        badges: [],
+        parents: ["7", "7-p2"],
+        spouses: [],
+        children: ["3-s2-c1"],
+        siblings: ["3", "3-s1"],
+        notes: [
+          "Младшая единоутробная сестра мамы (общая мать — Александра Георгиевна Шмидт [7]).",
+          "Сын — Октавиан Эгамшукуров [3-s2-c1]."
+        ],
+        todo: [
+          "Уточнить место рождения (Ташкент или Молдова)."
+        ]
+      },
+
+      // Поколение 0
+      {
+        id: "1-s1",
+        gen: 0,
+        cx: 810,
+        cy: 874,
+        branch: "center",
+        direct: false,
+        role: "Старшая сестра",
+        name: "Шмидт Анастасия",
+        maiden: "без отчества (стандарт РМ)",
+        dates: "25.07.2000",
+        place: "Молдова",
+        nationality: "",
+        badges: [],
+        parents: ["2", "3"],
+        spouses: [],
+        children: [],
+        siblings: ["1", "1-s2"],
+        notes: [
+          "Полнородная старшая сестра. Родилась в Молдове до переезда семьи в Московскую область (2000–2004)."
+        ],
+        todo: [
+          "Уточнить точный населённый пункт рождения в Молдове."
+        ]
+      },
+      {
+        id: "1",
+        gen: 0,
+        cx: 1090,
+        cy: 874,
+        branch: "center",
+        direct: true,
+        role: "Автор древа",
+        name: "Шмидт Сергей Иванович",
+        maiden: "",
+        dates: "10.01.2004",
+        place: "Московская область",
+        nationality: "",
+        badges: ["origin"],
+        parents: ["2", "3"],
+        spouses: [],
+        children: [],
+        siblings: ["1-s1", "1-s2"],
+        notes: [
+          "Точка отсчёта древа (код [1] по системе Соса–Страдоница).",
+          "Фамилия по матери; отчество «Иванович» полностью совпадает с официальным именем отца в его советском свидетельстве о рождении (Воронов Иван Григорьевич)."
+        ],
+        todo: []
+      },
+      {
+        id: "1-s2",
+        gen: 0,
+        cx: 1370,
+        cy: 874,
+        branch: "center",
+        direct: false,
+        role: "Младшая сестра",
+        name: "Воронова София Ионовна",
+        maiden: "",
+        dates: "05.06.2012",
+        place: "Московская область",
+        nationality: "",
+        badges: [],
+        parents: ["2", "3"],
+        spouses: [],
+        children: [],
+        siblings: ["1-s1", "1"],
+        notes: [
+          "Полнородная младшая сестра. Фамилия и отчество по отцу.",
+          "По семейным воспоминаниям, в младенчестве у Софии была точно такая же улыбка, как у бабушки Анны Андреевны [5]."
+        ],
+        todo: []
+      },
+      {
+        id: "3-s1-c1..4",
+        gen: 0,
+        cx: 1740,
+        cy: 874,
+        branch: "maternal",
+        direct: false,
+        role: "Двоюродные сёстры",
+        name: "Дочери Шухрата и Елены",
+        maiden: "3–4 дочери",
+        dates: "даты уточняются",
+        place: "Молдова",
+        nationality: "",
+        badges: [],
+        parents: ["3-s1", "3-s1-p"],
+        spouses: [],
+        children: [],
+        siblings: [],
+        notes: [
+          "Дети дяди Шухрата [3-s1] и Елены Эгамшукуровой [3-s1-p]."
+        ],
+        todo: [
+          "Уточнить точное количество, имена и даты рождения."
+        ]
+      },
+      {
+        id: "3-s2-c1",
+        gen: 0,
+        cx: 2170,
+        cy: 874,
+        branch: "maternal",
+        direct: false,
+        role: "Двоюродный брат",
+        name: "Эгамшукуров Октавиан",
+        maiden: "",
+        dates: "21.09.2004",
+        place: "Молдова",
+        nationality: "",
+        badges: [],
+        parents: ["3-s2"],
+        spouses: [],
+        children: [],
+        siblings: [],
+        notes: [
+          "Сын тёти Анжелики [3-s2]. Выступал по MMA в Молдове в 2024 г."
+        ],
+        todo: []
+      }
+    ];
+
+    const UNIONS = [
+      { a: "10", b: "11", children: ["5"], dashed: false, color: "#6366f1" },
+      { a: "14", b: "15", children: ["7"], dashed: false, color: "#10b981" },
+      { a: "5-p2", b: "5", children: ["2-s2"], dashed: true, color: "#64748b" },
+      { a: "5", b: "4", children: ["2-s1", "2"], dashed: false, color: "#6366f1" },
+      { a: "6", b: "7", children: ["3"], dashed: false, color: "#10b981" },
+      { a: "7", b: "7-p2", children: ["3-s1", "3-s2"], dashed: true, color: "#64748b" },
+      { a: "2", b: "3", children: ["1-s1", "1", "1-s2"], dashed: false, color: "#f59e0b" },
+      { a: "3-s1", b: "3-s1-p", children: ["3-s1-c1..4"], dashed: true, color: "#64748b" }
+    ];
+
+    const SINGLE_PARENT_LINKS = [
+      { parent: "30", child: "15", dashed: true, color: "#a855f7" },
+      { parent: "8", child: "4", dashed: true, color: "#a855f7" },
+      { parent: "3-s2", child: "3-s2-c1", dashed: false, color: "#10b981" }
+    ];
+
+    const BADGE_META = {
+      origin:     { label: "Точка отсчёта", cls: "badge-origin",     bg: "rgba(245,158,11,0.16)",  fg: "#fcd34d", stroke: "rgba(245,158,11,0.5)" },
+      veteran:    { label: "Ветеран ВОВ",   cls: "badge-veteran",    bg: "rgba(239,68,68,0.16)",   fg: "#fca5a5", stroke: "rgba(239,68,68,0.5)" },
+      nonblood:   { label: "Некровный",     cls: "badge-nonblood",   bg: "rgba(100,116,139,0.18)", fg: "#cbd5e1", stroke: "rgba(100,116,139,0.5)" },
+      hypothesis: { label: "Гипотеза",      cls: "badge-hypothesis", bg: "rgba(168,85,247,0.16)",  fg: "#d8b4fe", stroke: "rgba(168,85,247,0.5)" }
+    };
+
+    const BRANCH_COLORS = {
+      paternal: "#6366f1",
+      maternal: "#10b981",
+      center:   "#f59e0b",
+      nonblood: "#64748b"
+    };
+
+    const peopleMap = new Map(PEOPLE.map(p => [p.id, p]));
+
+    // State
+    let selectedId = null;
+    let activeFilter = "all";
+    let searchQuery = "";
+    let scale = 0.72;
+    let tx = 40;
+    let ty = 30;
+
+    const viewport = document.getElementById("viewport");
+    const stage = document.getElementById("stage");
+    const linesLayer = document.getElementById("linesLayer");
+    const nodesLayer = document.getElementById("nodesLayer");
+    const zoomReadout = document.getElementById("zoomReadout");
+    const drawer = document.getElementById("drawer");
+    const drawerKicker = document.getElementById("drawerKicker");
+    const drawerName = document.getElementById("drawerName");
+    const drawerMaiden = document.getElementById("drawerMaiden");
+    const drawerBody = document.getElementById("drawerBody");
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+    const searchResults = document.getElementById("searchResults");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyTransform(animate = false) {
+      stage.style.transition = animate ? "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
+      stage.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+      zoomReadout.textContent = `${Math.round(scale * 100)}%`;
+      if (animate) {
+        clearTimeout(applyTransform._t);
+        applyTransform._t = setTimeout(() => { stage.style.transition = "none"; }, 380);
+      }
+    }
+
+    function fitToScreen(animate = false) {
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight - 56;
+      const padX = 48;
+      const padY = 48;
+      const s = Math.min((vw - padX * 2) / STAGE_W, (vh - padY * 2) / STAGE_H, 1.05);
+      scale = Math.max(0.28, Math.min(s, 1.1));
+      tx = (vw - STAGE_W * scale) / 2;
+      ty = (vh - STAGE_H * scale) / 2 + 12;
+      applyTransform(animate);
+    }
+
+    function focusPerson(id, animate = true) {
+      const p = peopleMap.get(id);
+      if (!p) return;
+      const drawerOffset = (window.innerWidth > 900 && drawer.classList.contains("open")) ? 410 : 0;
+      const vw = viewport.clientWidth - drawerOffset;
+      const vh = viewport.clientHeight - 56;
+      scale = Math.max(scale, window.innerWidth > 900 ? 0.92 : 0.78);
+      tx = vw / 2 - p.cx * scale;
+      ty = vh / 2 - (p.cy + CARD_H / 2) * scale;
+      applyTransform(animate);
+    }
+
+    function renderTree() {
+      nodesLayer.innerHTML = "";
+      linesLayer.innerHTML = "";
+
+      // Generation guide lines & labels
+      const svgParts = [];
+      GENERATIONS.forEach(g => {
+        svgParts.push(
+          `<line x1="20" y1="${g.y - 26}" x2="${STAGE_W - 20}" y2="${g.y - 26}" stroke="#172033" stroke-width="1" stroke-dasharray="4 6" />`
+        );
+        const lbl = document.createElement("div");
+        lbl.className = "gen-label";
+        lbl.style.top = `${g.y - 38}px`;
+        lbl.innerHTML = `<span class="gen-pill">${escapeHtml(g.label)}</span>`;
+        nodesLayer.appendChild(lbl);
+      });
+
+      // Union & parent-child connectors
+      UNIONS.forEach(u => {
+        const pa = peopleMap.get(u.a);
+        const pb = peopleMap.get(u.b);
+        if (!pa || !pb) return;
+
+        const left = pa.cx < pb.cx ? pa : pb;
+        const right = pa.cx < pb.cx ? pb : pa;
+        const x1 = left.cx + CARD_W / 2;
+        const x2 = right.cx - CARD_W / 2;
+        const yMid = left.cy + CARD_H / 2;
+        const midX = (left.cx + right.cx) / 2;
+        const dashAttr = u.dashed ? 'stroke-dasharray="6 5"' : "";
+
+        // Horizontal union bar
+        svgParts.push(
+          `<line x1="${x1}" y1="${yMid}" x2="${x2}" y2="${yMid}" stroke="${u.color}" stroke-width="2" stroke-opacity="0.82" ${dashAttr} />`
+        );
+        // Union center knot
+        svgParts.push(
+          `<circle cx="${midX}" cy="${yMid}" r="4.5" fill="#0b0f17" stroke="${u.color}" stroke-width="2" />`
+        );
+
+        if (u.children && u.children.length > 0) {
+          const firstChild = peopleMap.get(u.children[0]);
+          const busY = Math.round((left.cy + CARD_H + firstChild.cy) / 2);
+
+          // Drop from union knot to horizontal bus
+          svgParts.push(
+            `<line x1="${midX}" y1="${yMid + 4.5}" x2="${midX}" y2="${busY}" stroke="${u.color}" stroke-width="2" stroke-opacity="0.72" ${dashAttr} />`
+          );
+
+          const childXs = u.children.map(cid => peopleMap.get(cid).cx);
+          const minX = Math.min(midX, ...childXs);
+          const maxX = Math.max(midX, ...childXs);
+
+          if (maxX > minX) {
+            svgParts.push(
+              `<line x1="${minX}" y1="${busY}" x2="${maxX}" y2="${busY}" stroke="${u.color}" stroke-width="2" stroke-opacity="0.72" ${dashAttr} />`
+            );
+          }
+
+          u.children.forEach(cid => {
+            const c = peopleMap.get(cid);
+            svgParts.push(
+              `<line x1="${c.cx}" y1="${busY}" x2="${c.cx}" y2="${c.cy}" stroke="${u.color}" stroke-width="2" stroke-opacity="0.72" ${dashAttr} />`
+            );
+            svgParts.push(
+              `<circle cx="${c.cx}" cy="${c.cy}" r="3" fill="${u.color}" />`
+            );
+          });
+        }
+      });
+
+      // Single parent links (e.g., [30]->[15], [8]->[4], [3-s2]->[3-s2-c1])
+      SINGLE_PARENT_LINKS.forEach(link => {
+        const p = peopleMap.get(link.parent);
+        const c = peopleMap.get(link.child);
+        if (!p || !c) return;
+        const y1 = p.cy + CARD_H;
+        const y2 = c.cy;
+        const dashAttr = link.dashed ? 'stroke-dasharray="6 5"' : "";
+        svgParts.push(
+          `<path d="M ${p.cx} ${y1} L ${p.cx} ${(y1 + y2) / 2} L ${c.cx} ${(y1 + y2) / 2} L ${c.cx} ${y2}" fill="none" stroke="${link.color}" stroke-width="2" stroke-opacity="0.78" ${dashAttr} />`
+        );
+        svgParts.push(`<circle cx="${c.cx}" cy="${y2}" r="3" fill="${link.color}" />`);
+      });
+
+      linesLayer.innerHTML = svgParts.join("");
+
+      // Render cards
+      PEOPLE.forEach(p => {
+        const el = document.createElement("article");
+        el.className = `card branch-${p.branch}`
+          + (p.nonblood ? " is-nonblood" : "")
+          + (p.badges.includes("hypothesis") ? " is-hypothesis" : "");
+        el.dataset.id = p.id;
+        el.style.left = `${p.cx - CARD_W / 2}px`;
+        el.style.top = `${p.cy}px`;
+
+        const badgesHtml = p.badges.map(b => {
+          const meta = BADGE_META[b];
+          return meta ? `<span class="badge ${meta.cls}">${escapeHtml(meta.label)}</span>` : "";
+        }).join("");
+
+        el.innerHTML = `
+          <div>
+            <div class="card-head">
+              <span class="card-code">[${escapeHtml(p.id)}]</span>
+              <span class="card-role">${escapeHtml(p.role)}</span>
+            </div>
+            <div class="card-name" style="margin-top:4px;">${escapeHtml(p.name)}</div>
+            ${p.maiden ? `<div class="card-sub">${escapeHtml(p.maiden)}</div>` : ""}
+          </div>
+          <div>
+            <div class="card-meta">
+              ${p.dates ? `<span>📅 ${escapeHtml(p.dates)}</span>` : ""}
+              ${p.place ? `<span>📍 ${escapeHtml(p.place)}</span>` : ""}
+            </div>
+            ${badgesHtml ? `<div class="badges">${badgesHtml}</div>` : ""}
+          </div>
+        `;
+
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectPerson(p.id, false);
+        });
+
+        nodesLayer.appendChild(el);
+      });
+
+      applyVisualFilters();
+    }
+
+    function matchesFilter(p) {
+      if (activeFilter === "all") return true;
+      if (activeFilter === "direct") return p.direct;
+      if (activeFilter === "paternal") return p.branch === "paternal" || p.branch === "center" || p.id === "5-p2";
+      if (activeFilter === "maternal") return p.branch === "maternal" || p.branch === "center" || p.id === "7-p2" || p.id === "3-s1-p";
+      return true;
+    }
+
+    function matchesSearch(p, q) {
+      if (!q) return false;
+      const hay = [p.id, p.name, p.maiden, p.role, p.dates, p.place, p.nationality, ...(p.notes || [])].join(" ").toLowerCase();
+      return hay.includes(q.toLowerCase());
+    }
+
+    function applyVisualFilters() {
+      const q = searchQuery.trim();
+      document.querySelectorAll(".card").forEach(el => {
+        const p = peopleMap.get(el.dataset.id);
+        const filterOk = matchesFilter(p);
+        const searchOk = q ? matchesSearch(p, q) : true;
+        el.classList.toggle("dimmed", !(filterOk && searchOk));
+        el.classList.toggle("highlight-match", Boolean(q && searchOk));
+        el.classList.toggle("selected", p.id === selectedId);
+      });
+    }
+
+    function selectPerson(id, shouldFocus = true) {
+      const p = peopleMap.get(id);
+      if (!p) return;
+      selectedId = id;
+      window.history.replaceState(null, "", `#person=${encodeURIComponent(id)}`);
+      renderDrawer(p);
+      drawer.classList.add("open");
+      drawer.setAttribute("aria-hidden", "false");
+      applyVisualFilters();
+      if (shouldFocus) {
+        focusPerson(id, true);
+      }
+    }
+
+    function closeDrawer() {
+      selectedId = null;
+      drawer.classList.remove("open");
+      drawer.setAttribute("aria-hidden", "true");
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      applyVisualFilters();
+    }
+
+    function buildRelGroup(title, ids) {
+      if (!ids || !ids.length) return "";
+      const chips = ids.map(rid => {
+        const r = peopleMap.get(rid);
+        if (!r) return "";
+        const col = BRANCH_COLORS[r.branch] || "#64748b";
+        return `<button class="rel-chip" data-jump="${escapeHtml(r.id)}"><span class="rel-chip-dot" style="background:${col}"></span>[${escapeHtml(r.id)}] ${escapeHtml(r.name)}</button>`;
+      }).join("");
+      return `
+        <div class="rel-group">
+          <div class="rel-group-label">${escapeHtml(title)}</div>
+          <div class="rel-chips">${chips}</div>
+        </div>
+      `;
+    }
+
+    function renderDrawer(p) {
+      const genLabel = (GENERATIONS.find(g => g.gen === p.gen) || {}).label || "";
+      const badgesHtml = p.badges.map(b => {
+        const meta = BADGE_META[b];
+        return meta ? `<span class="badge ${meta.cls}">${escapeHtml(meta.label)}</span>` : "";
+      }).join("");
+
+      drawerKicker.innerHTML = `
+        <span class="card-code">[${escapeHtml(p.id)}]</span>
+        <span style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(p.role)} · ${escapeHtml(genLabel.split("·")[0].trim())}</span>
+        ${badgesHtml}
+      `;
+      drawerName.textContent = p.name;
+      drawerMaiden.textContent = p.maiden || "";
+      drawerMaiden.style.display = p.maiden ? "block" : "none";
+
+      const infoRows = [];
+      if (p.dates) infoRows.push({ l: "Дата / годы жизни", v: p.dates });
+      if (p.place) infoRows.push({ l: "География", v: p.place });
+      if (p.nationality) infoRows.push({ l: "Национальность", v: p.nationality });
+
+      const relHtml = [
+        buildRelGroup("Родители", p.parents),
+        buildRelGroup("Супруги / Союзы", p.spouses),
+        buildRelGroup("Братья и сёстры", p.siblings),
+        buildRelGroup("Дети", p.children)
+      ].filter(Boolean).join("");
+
+      const notesHtml = (p.notes && p.notes.length)
+        ? `<div><div class="section-title">Заметки и факты</div><ul class="notes-list">${p.notes.map(n => `<li>${escapeHtml(n)}</li>`).join("")}</ul></div>`
+        : "";
+
+      const todoHtml = (p.todo && p.todo.length)
+        ? `<div class="todo-box"><div class="section-title">Что уточнить</div><ul class="notes-list">${p.todo.map(t => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>`
+        : "";
+
+      drawerBody.innerHTML = `
+        <div class="info-grid">
+          ${infoRows.map(r => `<div class="info-row"><div class="info-label">${escapeHtml(r.l)}</div><div class="info-value">${escapeHtml(r.v)}</div></div>`).join("")}
+        </div>
+        ${relHtml ? `<div><div class="section-title">Родственные связи</div>${relHtml}</div>` : ""}
+        ${notesHtml}
+        ${todoHtml}
+      `;
+
+      drawerBody.querySelectorAll("[data-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectPerson(btn.dataset.jump, true);
+        });
+      });
+    }
+
+    // Pan & Zoom (Mouse + Touch + Pinch)
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let origTx = 0;
+    let origTy = 0;
+
+    viewport.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      isDragging = true;
+      viewport.classList.add("dragging");
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      origTx = tx;
+      origTy = ty;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+      tx = origTx + (e.clientX - dragStartX);
+      ty = origTy + (e.clientY - dragStartY);
+      applyTransform(false);
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (!isDragging) return;
+      isDragging = false;
+      viewport.classList.remove("dragging");
+    });
+
+    viewport.addEventListener("click", (e) => {
+      if (e.target === viewport || e.target === stage || e.target === linesLayer) {
+        if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) < 6) {
+          closeDrawer();
+        }
+      }
+    });
+
+    viewport.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top - 56;
+      const factor = e.deltaY < 0 ? 1.1 : 0.9;
+      const nextScale = Math.max(0.25, Math.min(2.2, scale * factor));
+      const ratio = nextScale / scale;
+      tx = mx - (mx - tx) * ratio;
+      ty = my - (my - ty) * ratio;
+      scale = nextScale;
+      applyTransform(false);
+    }, { passive: false });
+
+    // Touch pan & pinch zoom
+    let touchState = null;
+    viewport.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) {
+        touchState = {
+          mode: "pan",
+          x: e.touches[0].clientX,
+          y: e.touches[0].clientY,
+          tx, ty
+        };
+      } else if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2 - 56;
+        touchState = {
+          mode: "pinch",
+          dist: Math.hypot(dx, dy),
+          scale,
+          cx, cy, tx, ty
+        };
+      }
+    }, { passive: true });
+
+    viewport.addEventListener("touchmove", (e) => {
+      if (!touchState) return;
+      if (touchState.mode === "pan" && e.touches.length === 1) {
+        tx = touchState.tx + (e.touches[0].clientX - touchState.x);
+        ty = touchState.ty + (e.touches[0].clientY - touchState.y);
+        applyTransform(false);
+      } else if (touchState.mode === "pinch" && e.touches.length === 2) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        const nextScale = Math.max(0.25, Math.min(2.2, touchState.scale * (dist / touchState.dist)));
+        const ratio = nextScale / touchState.scale;
+        tx = touchState.cx - (touchState.cx - touchState.tx) * ratio;
+        ty = touchState.cy - (touchState.cy - touchState.ty) * ratio;
+        scale = nextScale;
+        applyTransform(false);
+      }
+    }, { passive: false });
+
+    viewport.addEventListener("touchend", () => { touchState = null; });
+
+    // Toolbar controls
+    document.getElementById("zoomIn").addEventListener("click", () => {
+      const vw = viewport.clientWidth / 2;
+      const vh = (viewport.clientHeight - 56) / 2;
+      const next = Math.min(2.2, scale * 1.18);
+      const r = next / scale;
+      tx = vw - (vw - tx) * r;
+      ty = vh - (vh - ty) * r;
+      scale = next;
+      applyTransform(true);
+    });
+
+    document.getElementById("zoomOut").addEventListener("click", () => {
+      const vw = viewport.clientWidth / 2;
+      const vh = (viewport.clientHeight - 56) / 2;
+      const next = Math.max(0.25, scale / 1.18);
+      const r = next / scale;
+      tx = vw - (vw - tx) * r;
+      ty = vh - (vh - ty) * r;
+      scale = next;
+      applyTransform(true);
+    });
+
+    document.getElementById("btnFit").addEventListener("click", () => fitToScreen(true));
+    document.getElementById("btnCenter").addEventListener("click", () => selectPerson("1", true));
+    document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeDrawer();
+        searchResults.classList.remove("open");
+      }
+    });
+
+    // Filters
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        applyVisualFilters();
+      });
+    });
+
+    // Search
+    function updateSearchDropdown() {
+      const q = searchQuery.trim();
+      searchClear.classList.toggle("visible", Boolean(q));
+      if (!q) {
+        searchResults.classList.remove("open");
+        searchResults.innerHTML = "";
+        return;
+      }
+      const matches = PEOPLE.filter(p => matchesSearch(p, q));
+      if (!matches.length) {
+        searchResults.innerHTML = `<div class="search-item"><span class="search-item-meta">Ничего не найдено</span></div>`;
+      } else {
+        searchResults.innerHTML = matches.map(p => `
+          <div class="search-item" data-pick="${escapeHtml(p.id)}">
+            <span class="search-item-name">[${escapeHtml(p.id)}] ${escapeHtml(p.name)}</span>
+            <span class="search-item-meta">${escapeHtml(p.role)}${p.dates ? " · " + escapeHtml(p.dates) : ""}</span>
+          </div>
+        `).join("");
+        searchResults.querySelectorAll("[data-pick]").forEach(item => {
+          item.addEventListener("click", () => {
+            selectPerson(item.dataset.pick, true);
+            searchResults.classList.remove("open");
+          });
+        });
+      }
+      searchResults.classList.add("open");
+    }
+
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      applyVisualFilters();
+      updateSearchDropdown();
+    });
+
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      applyVisualFilters();
+      updateSearchDropdown();
+      searchInput.focus();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) {
+        searchResults.classList.remove("open");
+      }
+    });
+
+    // Standalone Dark-Theme SVG Builder (for SVG & PNG export)
+    function truncate(str, maxLen) {
+      if (!str) return "";
+      return str.length > maxLen ? str.slice(0, maxLen - 1) + "…" : str;
+    }
+
+    function buildExportSvgString() {
+      const padTop = 76;
+      const totalH = STAGE_H + padTop + 36;
+      const out = [];
+      out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${STAGE_W}" height="${totalH}" viewBox="0 0 ${STAGE_W} ${totalH}">`);
+      out.push(`<defs><style>text { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }</style></defs>`);
+      out.push(`<rect width="100%" height="100%" fill="#0b0f17" />`);
+
+      // Header title
+      out.push(`<text x="40" y="42" fill="#f1f5f9" font-size="24" font-weight="700">Генеалогическое древо семьи — 5 поколений</text>`);
+      out.push(`<text x="40" y="64" fill="#94a3b8" font-size="13">24 персоны · Нумерация прямых предков по системе Соса–Страдоница</text>`);
+
+      // Legend top-right
+      const legendItems = [
+        { c: "#6366f1", t: "Отцовская ветка" },
+        { c: "#10b981", t: "Материнская ветка" },
+        { c: "#f59e0b", t: "Поколение 0" },
+        { c: "#64748b", t: "Некровные" }
+      ];
+      legendItems.forEach((it, idx) => {
+        const lx = STAGE_W - 640 + idx * 155;
+        out.push(`<rect x="${lx}" y="32" width="11" height="11" rx="3" fill="${it.c}" />`);
+        out.push(`<text x="${lx + 18}" y="42" fill="#cbd5e1" font-size="13">${escapeHtml(it.t)}</text>`);
+      });
+
+      out.push(`<g transform="translate(0, ${padTop})">`);
+
+      // Generation guides & pills
+      GENERATIONS.forEach(g => {
+        out.push(`<line x1="24" y1="${g.y - 26}" x2="${STAGE_W - 24}" y2="${g.y - 26}" stroke="#172033" stroke-width="1" stroke-dasharray="4 6" />`);
+        out.push(`<text x="32" y="${g.y - 32}" fill="#64748b" font-size="11.5" font-weight="700">${escapeHtml(g.label.toUpperCase())}</text>`);
+      });
+
+      // Connections
+      out.push(linesLayer.innerHTML);
+
+      // Cards
+      PEOPLE.forEach(p => {
+        const x = p.cx - CARD_W / 2;
+        const y = p.cy;
+        const accent = BRANCH_COLORS[p.branch] || "#64748b";
+        const isDashed = p.nonblood || p.badges.includes("hypothesis");
+        const strokeCol = p.badges.includes("hypothesis") ? "rgba(168,85,247,0.55)" : (p.nonblood ? "rgba(100,116,139,0.55)" : "#263147");
+        const bgCol = p.nonblood ? "#121722" : "#141a26";
+
+        out.push(`<rect x="${x}" y="${y}" width="${CARD_W}" height="${CARD_H}" rx="14" fill="${bgCol}" stroke="${strokeCol}" stroke-width="1.2" ${isDashed ? 'stroke-dasharray="5 4"' : ""} />`);
+        out.push(`<rect x="${x}" y="${y + 10}" width="3.5" height="${CARD_H - 20}" rx="2" fill="${accent}" />`);
+
+        // Code & role
+        out.push(`<text x="${x + 13}" y="${y + 22}" fill="#94a3b8" font-size="10.5" font-weight="700">[${escapeHtml(p.id)}]</text>`);
+        out.push(`<text x="${x + CARD_W - 12}" y="${y + 22}" fill="#64748b" font-size="10" text-anchor="end">${escapeHtml(truncate(p.role, 26))}</text>`);
+
+        // Name
+        out.push(`<text x="${x + 13}" y="${y + 44}" fill="#f1f5f9" font-size="13" font-weight="700">${escapeHtml(truncate(p.name, 29))}</text>`);
+
+        let curY = y + 60;
+        if (p.maiden) {
+          out.push(`<text x="${x + 13}" y="${curY}" fill="#94a3b8" font-size="10.5">${escapeHtml(truncate(p.maiden, 34))}</text>`);
+          curY += 16;
+        }
+        if (p.dates) {
+          out.push(`<text x="${x + 13}" y="${curY}" fill="#cbd5e1" font-size="10.5">${escapeHtml(truncate(p.dates, 34))}</text>`);
+          curY += 15;
+        }
+        if (p.place) {
+          out.push(`<text x="${x + 13}" y="${curY}" fill="#94a3b8" font-size="10">${escapeHtml(truncate(p.place, 36))}</text>`);
+        }
+
+        // Badges
+        if (p.badges.length) {
+          let bx = x + 13;
+          const by = y + CARD_H - 18;
+          p.badges.forEach(b => {
+            const m = BADGE_META[b];
+            if (!m) return;
+            const bw = m.label.length * 6.4 + 14;
+            out.push(`<rect x="${bx}" y="${by}" width="${bw}" height="15" rx="7.5" fill="${m.bg}" stroke="${m.stroke}" stroke-width="0.9" />`);
+            out.push(`<text x="${bx + 7}" y="${by + 11}" fill="${m.fg}" font-size="9.5" font-weight="600">${escapeHtml(m.label)}</text>`);
+            bx += bw + 5;
+          });
+        }
+      });
+
+      out.push(`</g></svg>`);
+      return out.join("\n");
+    }
+
+    document.getElementById("btnExportSvg").addEventListener("click", () => {
+      const svgStr = buildExportSvgString();
+      const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "family_tree.svg";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Схема сохранена в family_tree.svg");
+    });
+
+    document.getElementById("btnExportPng").addEventListener("click", () => {
+      const svgStr = buildExportSvgString();
+      const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const exportScale = 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width * exportScale;
+        canvas.height = img.height * exportScale;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#0b0f17";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(exportScale, exportScale);
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(pngBlob => {
+          if (!pngBlob) return;
+          const pngUrl = URL.createObjectURL(pngBlob);
+          const a = document.createElement("a");
+          a.href = pngUrl;
+          a.download = "family_tree.png";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
+          showToast("Картинка сохранена в family_tree.png");
+        }, "image/png");
+      };
+      img.src = url;
+    });
+
+    // Init
+    renderTree();
+    fitToScreen(false);
+
+    // Handle hash deep-link (e.g. #person=10)
+    const hashMatch = window.location.hash.match(/^#person=(.+)$/);
+    if (hashMatch) {
+      const targetId = decodeURIComponent(hashMatch[1]);
+      if (peopleMap.has(targetId)) {
+        selectPerson(targetId, true);
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      if (!selectedId) fitToScreen(false);
+    });
+  </script>
+</body>
+</html>
